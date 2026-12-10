@@ -55,6 +55,7 @@ I also added editing and soft-deleting miners, and a Bootstrap interface.
 - There is no password change, reset or email verification. Someone who knows a password can use up the 2FA attempts every hour, which keeps the owner locked out.
 - Sign-up says when an email already has an account.
 - Tests run on SQLite. I have not run them against MySQL.
+- The row lock around pool changes takes effect on MySQL but not on SQLite, and no test sends two requests at once.
 - I have not run the deploy steps or the backup script on a server.
 - Behind a load balancer, configure trusted proxies, or the audit log and rate limits will see the proxy's address.
 
@@ -82,3 +83,5 @@ The full commands are in [DEPLOY.md](DEPLOY.md).
 I used **Claude Code** to build this, one step at a time, checking each step before the next. A separate reviewer agent then read the code, and a QA agent used the app in a real browser.
 
 **Where the AI got it wrong:** the first test for "a PHP file renamed to .jpg is rejected" passed, but for the wrong reason. It used `UploadedFile::fake()->createWithContent()`, which takes the file's type from its **name**, so the content check never ran and the picture-size rule rejected the file instead. Removing the content check would have left the test green. The reviewer agent caught it by reading Laravel's test helper. I confirmed it (the fake reported `image/jpeg` for PHP code, a real upload reported `text/x-php`), rewrote the tests with real `UploadedFile` objects and an assertion on the exact error, and checked that the test now fails when the content check is removed.
+
+**A second one, which I caught:** the AI put the database ID in miner addresses (`/miners/1/edit`), and the review and browser checks passed it. I noticed it while using the app: the numbers show how many miners the platform holds. Ownership checks blocked any access, so no test failed. Miners now use a random `public_id`. Laravel's two built-in UUID traits both begin with the current time, so the model uses `Str::uuid()` instead, and a test fails if the IDs become time-based again.
