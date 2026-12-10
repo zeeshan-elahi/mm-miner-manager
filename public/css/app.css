@@ -1,0 +1,35 @@
+body
+{
+	background: #f4f6f8;
+}
+
+.avatar-small
+{
+	width: 32px;
+	height: 32px;
+	object-fit: cover;
+}
+
+.avatar-large
+{
+	width: 120px;
+	height: 120px;
+	object-fit: cover;
+}
+
+/* A long account name is cut with an ellipsis, so it cannot push the menu around. */
+.user-name
+{
+	max-width: 20rem;
+}
+
+.auth-card
+{
+	max-width: 26rem;
+}
+
+/* Lets a linked card clear the top edge when the page jumps to it. */
+.jump-target
+{
+	scroll-margin-top: 1rem;
+}
